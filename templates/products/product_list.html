@@ -1,26 +1,123 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
     <meta charset="UTF-8">
-    <title>Список товаров</title>
-</head>
-<body>
-    <h1>Список товаров</h1>
+    <title>Каталог товаров — ООО Обувь</title>
 
-    {% for product in products %}
-        <div>
+    <style>
+        body {
+            font-family: "Times New Roman", serif;
+            background-color: #FFFFFF;
+            margin: 20px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .filters {
+            padding: 20px;
+            margin-bottom: 20px;
+            background-color: #7FFF00;
+        }
+
+        input,
+        select,
+        button {
+            padding: 8px;
+            margin: 5px;
+            font-family: inherit;
+        }
+
+        button {
+            background-color: #00FA9A;
+            border: none;
+            cursor: pointer;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 20px;
+        }
+
+        .product {
+            padding: 15px;
+            border: 1px solid #cccccc;
+            border-radius: 5px;
+        }
+
+        .product img {
+            max-width: 100%;
+            height: 150px;
+            object-fit: contain;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Каталог товаров</h1>
+
+    <p>
+        <a href="{% url 'home' %}">На главную</a>
+    </p>
+
+    {% if is_client %}
+
+    <div class="filters">
+        <form method="get">
+
+            <input type="text" name="search" placeholder="Поиск товара" value="{{ request.GET.search }}">
+
+            <select name="category">
+                <option value="">Все категории</option>
+
+                {% for category in categories %}
+                <option value="{{ category.id }}">
+                    {{ category.name }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <select name="sort">
+                <option value="">Без сортировки</option>
+                <option value="price_asc">Сначала дешевле</option>
+                <option value="price_desc">Сначала дороже</option>
+                <option value="name">По названию</option>
+            </select>
+
+            <button type="submit">Применить</button>
+
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="products">
+
+        {% for product in products %}
+        <div class="product">
+
+            {% if product.photo %}
+            <img src="/static/images/{{ product.photo }}" alt="{{ product.name }}">
+            {% endif %}
+
             <h2>{{ product.name }}</h2>
 
             <p>Артикул: {{ product.article }}</p>
             <p>Категория: {{ product.category }}</p>
             <p>Производитель: {{ product.manufacturer }}</p>
             <p>Цена: {{ product.price }}</p>
+            <p>Скидка: {{ product.discount }}%</p>
             <p>Количество: {{ product.stock_quantity }}</p>
-        </div>
 
-        <hr>
-    {% empty %}
+        </div>
+        {% empty %}
         <p>Товары не найдены.</p>
-    {% endfor %}
+        {% endfor %}
+
+    </div>
 </body>
+
 </html>
