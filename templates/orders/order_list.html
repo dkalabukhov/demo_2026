@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Заказы — ООО Обувь</title>
+
+    <style>
+        body {
+            font-family: "Times New Roman", serif;
+            background-color: #FFFFFF;
+            margin: 20px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .filters {
+            padding: 20px;
+            margin-bottom: 20px;
+            background-color: #7FFF00;
+        }
+
+        input, select, button {
+            padding: 8px;
+            margin: 5px;
+            font-family: inherit;
+        }
+
+        button {
+            background-color: #00FA9A;
+            border: none;
+            cursor: pointer;
+        }
+
+        .order {
+            border: 1px solid #cccccc;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .order h2 {
+            margin-top: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Список заказов</h1>
+
+    <div class="filters">
+        <form method="get">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Поиск заказа"
+                value="{{ request.GET.search }}"
+            >
+
+            <select name="status">
+                <option value="">Все статусы</option>
+
+                {% for item_status in statuses %}
+                    <option value="{{ item_status }}">
+                        {{ item_status }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select name="sort">
+                <option value="">Без сортировки</option>
+                <option value="date_asc">Сначала старые</option>
+                <option value="date_desc">Сначала новые</option>
+                <option value="number">По номеру заказа</option>
+            </select>
+
+            <button type="submit">Применить</button>
+
+        </form>
+    </div>
+
+    {% for order in orders %}
+        <div class="order">
+
+            <h2>Заказ №{{ order.id }}</h2>
+
+            <p>Дата заказа: {{ order.order_date }}</p>
+            <p>Дата доставки: {{ order.delivery_date|default:"Не указана" }}</p>
+            <p>Клиент: {{ order.user.full_name }}</p>
+            <p>Пункт выдачи: {{ order.pickup_point.address }}</p>
+            <p>Код получения: {{ order.pickup_code }}</p>
+            <p>Статус: {{ order.status|default:"Не указан" }}</p>
+
+            <h3>Товары:</h3>
+
+            <ul>
+                {% for item in order.orderitem_set.all %}
+                    <li>
+                        {{ item.product.name }} —
+                        {{ item.quantity }} шт.
+                    </li>
+                {% empty %}
+                    <li>Нет товаров</li>
+                {% endfor %}
+            </ul>
+
+        </div>
+    {% empty %}
+        <p>Заказы не найдены.</p>
+    {% endfor %}
+
+    <p>
+        <a href="{% url 'home' %}">На главную</a>
+    </p>
+
+</body>
+</html>

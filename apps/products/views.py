@@ -1,5 +1,6 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
 
+from .forms import ProductForm
 from .models import Product
 
 
@@ -55,3 +56,61 @@ def product_list(request):
 
 
     return render(request, "products/product_list.html", context)
+
+def product_create(request):
+    if request.session.get("user_role") != "Администратор":
+        return redirect("home")
+
+    if request.method == "POST":
+        form = ProductForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            return redirect("products:product_list")
+    else:
+        form = ProductForm()
+
+    return render(
+        request,
+        "products/product_form.html",
+        {"form": form, "title": "Добавление товара"},
+    )
+
+
+def product_update(request, article):
+    if request.session.get("user_role") != "Администратор":
+        return redirect("home")
+
+    product = get_object_or_404(Product, article=article)
+
+    if request.method == "POST":
+        form = ProductForm(request.POST, instance=product)
+
+        if form.is_valid():
+            form.save()
+            return redirect("products:product_list")
+    else:
+        form = ProductForm(instance=product)
+
+    return render(
+        request,
+        "products/product_form.html",
+        {"form": form, "title": "Редактирование товара"},
+    )
+
+
+def product_delete(request, article):
+    if request.session.get("user_role") != "Администратор":
+        return redirect("home")
+
+    product = get_object_or_404(Product, article=article)
+
+    if request.method == "POST":
+        product.delete()
+        return redirect("products:product_list")
+
+    return render(
+        request,
+        "products/product_confirm_delete.html",
+        {"product": product},
+    )

@@ -1,6 +1,7 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -63,14 +64,11 @@
         }
     </style>
 </head>
+
 <body>
 
     <header>
-        <img
-            src="{% static 'images/logo.png' %}"
-            alt="Логотип ООО Обувь"
-            class="logo"
-        >
+        <img src="{% static 'images/logo.png' %}" alt="Логотип ООО Обувь" class="logo">
 
         <h1>ООО «Обувь»</h1>
     </header>
@@ -81,30 +79,38 @@
         <p>Интернет-магазин обуви</p>
 
         {% if request.session.user_id %}
-            <p>Вы вошли как: {{ user_name }}</p>
-            <p>Роль: {{ user_role }}</p>
+        <p>Вы вошли как: {{ user_name }}</p>
+        <p>Роль: {{ user_role }}</p>
 
-            <div class="buttons">
-                <a href="{% url 'products:product_list' %}" class="button">
-                    Посмотреть товары
-                </a>
+        <div class="buttons">
+            <a href="{% url 'products:product_list' %}" class="button">
+                Посмотреть товары
+            </a>
 
-                <a href="{% url 'accounts:logout' %}" class="button">
-                    Выйти
-                </a>
-            </div>
+            {% if user_role == "Менеджер" or user_role == "Администратор" %}
+            <a style="display: inline-block;" href="{% url 'orders:order_list' %}" class="button">
+                Управление заказами
+            </a>
+            {% endif %}
+
+            <a href="{% url 'accounts:logout' %}" class="button">
+                Выйти
+            </a>
+
+        </div>
         {% else %}
-            <div class="buttons">
-                <a href="{% url 'accounts:login' %}" class="button">
-                    Войти
-                </a>
+        <div class="buttons">
+            <a style="display: inline-block;" href="{% url 'accounts:login' %}" class="button">
+                Войти
+            </a>
 
-                <a href="{% url 'products:product_list' %}" class="button">
-                    Посмотреть товары
-                </a>
-            </div>
-        {% endif %}
+            <a style="display: inline-block;" href="{% url 'products:product_list' %}" class="button">
+                Посмотреть товары
+            </a>
+            {% endif %}
+        </div>
     </main>
 
 </body>
+
 </html>

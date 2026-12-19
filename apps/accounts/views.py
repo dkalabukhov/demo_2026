@@ -22,6 +22,9 @@ def login_view(request):
                 request.session["user_name"] = user.full_name
                 request.session["user_role"] = user.role.name
 
+                request.session.save()
+
+
                 return redirect("home")
 
             form.add_error(None, "Неверный логин или пароль.")

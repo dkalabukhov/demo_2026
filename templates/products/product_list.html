@@ -94,6 +94,12 @@
     </div>
     {% endif %}
 
+    {% if request.session.user_role == "Администратор" %}
+    <a href="{% url 'products:product_create' %}">
+        Добавить товар
+    </a>
+    {% endif %}
+
     <div class="products">
 
         {% for product in products %}
@@ -104,6 +110,20 @@
             {% endif %}
 
             <h2>{{ product.name }}</h2>
+
+            {% if request.session.user_role == "Администратор" %}
+            <p>
+                <a href="{% url 'products:product_update' product.article %}">
+                    Редактировать
+                </a>
+            </p>
+
+            <p>
+                <a href="{% url 'products:product_delete' product.article %}">
+                    Удалить
+                </a>
+            </p>
+            {% endif %}
 
             <p>Артикул: {{ product.article }}</p>
             <p>Категория: {{ product.category }}</p>
