@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Список товаров</title>
+</head>
+<body>
+    <h1>Список товаров</h1>
+
+    {% for product in products %}
+        <div>
+            <h2>{{ product.name }}</h2>
+
+            <p>Артикул: {{ product.article }}</p>
+            <p>Категория: {{ product.category }}</p>
+            <p>Производитель: {{ product.manufacturer }}</p>
+            <p>Цена: {{ product.price }}</p>
+            <p>Количество: {{ product.stock_quantity }}</p>
+        </div>
+
+        <hr>
+    {% empty %}
+        <p>Товары не найдены.</p>
+    {% endfor %}
+</body>
+</html>
