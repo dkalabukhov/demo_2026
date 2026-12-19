@@ -1,6 +1,9 @@
+from django.shortcuts import render, redirect, get_object_or_404
+
 from django.db.models import Q
 from django.shortcuts import render, redirect
 
+from .form import OrderForm
 from .models import Order
 
 
@@ -57,3 +60,67 @@ def order_list(request):
     }
 
     return render(request, "orders/order_list.html", context)
+
+def order_create(request):
+    if request.session.get("user_role") != "Администратор":
+        return redirect("home")
+
+    if request.method == "POST":
+        form = OrderForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            return redirect("orders:order_list")
+    else:
+        form = OrderForm()
+
+    return render(
+        request,
+        "orders/order_form.html",
+        {
+            "form": form,
+            "title": "Добавление заказа",
+        },
+    )
+
+
+def order_update(request, order_id):
+    if request.session.get("user_role") != "Администратор":
+        return redirect("home")
+
+    order = get_object_or_404(Order, id=order_id)
+
+    if request.method == "POST":
+        form = OrderForm(request.POST, instance=order)
+
+        if form.is_valid():
+            form.save()
+            return redirect("orders:order_list")
+    else:
+        form = OrderForm(instance=order)
+
+    return render(
+        request,
+        "orders/order_form.html",
+        {
+            "form": form,
+            "title": "Редактирование заказа",
+        },
+    )
+
+
+def order_delete(request, order_id):
+    if request.session.get("user_role") != "Администратор":
+        return redirect("home")
+
+    order = get_object_or_404(Order, id=order_id)
+
+    if request.method == "POST":
+        order.delete()
+        return redirect("orders:order_list")
+
+    return render(
+        request,
+        "orders/order_confirm_delete.html",
+        {"order": order},
+    )

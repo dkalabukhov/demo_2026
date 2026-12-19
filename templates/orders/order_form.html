@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} — ООО Обувь</title>
+
+    <style>
+        body {
+            font-family: "Times New Roman", serif;
+            background-color: #FFFFFF;
+            margin: 30px;
+            color: #222222;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .form-container {
+            max-width: 500px;
+            margin: 30px auto;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin-top: 20px;
+            background-color: #00FA9A;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .errorlist {
+            color: red;
+        }
+
+        .cancel {
+            margin-left: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>{{ title }}</h1>
+
+    <div class="form-container">
+        <form method="post">
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            {% for field in form %}
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                {% for error in field.errors %}
+                    <p class="errorlist">{{ error }}</p>
+                {% endfor %}
+            {% endfor %}
+
+            <button type="submit">Сохранить</button>
+
+            <a href="{% url 'orders:order_list' %}" class="cancel">
+                Отмена
+            </a>
+        </form>
+    </div>
+
+</body>
+</html>

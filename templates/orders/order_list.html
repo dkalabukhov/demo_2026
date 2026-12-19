@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
     <meta charset="UTF-8">
     <title>Заказы — ООО Обувь</title>
@@ -21,7 +22,9 @@
             background-color: #7FFF00;
         }
 
-        input, select, button {
+        input,
+        select,
+        button {
             padding: 8px;
             margin: 5px;
             font-family: inherit;
@@ -45,27 +48,27 @@
         }
     </style>
 </head>
+
 <body>
 
     <h1>Список заказов</h1>
 
+    <p>
+        <a href="{% url 'home' %}">На главную</a>
+    </p>
+
     <div class="filters">
         <form method="get">
 
-            <input
-                type="text"
-                name="search"
-                placeholder="Поиск заказа"
-                value="{{ request.GET.search }}"
-            >
+            <input type="text" name="search" placeholder="Поиск заказа" value="{{ request.GET.search }}">
 
             <select name="status">
                 <option value="">Все статусы</option>
 
                 {% for item_status in statuses %}
-                    <option value="{{ item_status }}">
-                        {{ item_status }}
-                    </option>
+                <option value="{{ item_status }}">
+                    {{ item_status }}
+                </option>
                 {% endfor %}
             </select>
 
@@ -81,39 +84,56 @@
         </form>
     </div>
 
+    {% if request.session.user_role == "Администратор" %}
+    <p>
+        <a href="{% url 'orders:order_create' %}">
+            Добавить заказ
+        </a>
+    </p>
+    {% endif %}
+
     {% for order in orders %}
-        <div class="order">
+    <div class="order">
 
-            <h2>Заказ №{{ order.id }}</h2>
+        <h2>Заказ №{{ order.id }}</h2>
 
-            <p>Дата заказа: {{ order.order_date }}</p>
-            <p>Дата доставки: {{ order.delivery_date|default:"Не указана" }}</p>
-            <p>Клиент: {{ order.user.full_name }}</p>
-            <p>Пункт выдачи: {{ order.pickup_point.address }}</p>
-            <p>Код получения: {{ order.pickup_code }}</p>
-            <p>Статус: {{ order.status|default:"Не указан" }}</p>
+        {% if request.session.user_role == "Администратор" %}
+        <p>
+            <a href="{% url 'orders:order_update' order.id %}">
+                Редактировать
+            </a>
 
-            <h3>Товары:</h3>
+            <a href="{% url 'orders:order_delete' order.id %}">
+                Удалить
+            </a>
+        </p>
+        {% endif %}
 
-            <ul>
-                {% for item in order.orderitem_set.all %}
-                    <li>
-                        {{ item.product.name }} —
-                        {{ item.quantity }} шт.
-                    </li>
-                {% empty %}
-                    <li>Нет товаров</li>
-                {% endfor %}
-            </ul>
+        <p>Дата заказа: {{ order.order_date }}</p>
+        <p>Дата доставки: {{ order.delivery_date|default:"Не указана" }}</p>
+        <p>Клиент: {{ order.user.full_name }}</p>
+        <p>Пункт выдачи: {{ order.pickup_point.address }}</p>
+        <p>Код получения: {{ order.pickup_code }}</p>
+        <p>Статус: {{ order.status|default:"Не указан" }}</p>
 
-        </div>
+        <h3>Товары:</h3>
+
+        <ul>
+            {% for item in order.orderitem_set.all %}
+            <li>
+                {{ item.product.name }} —
+                {{ item.quantity }} шт.
+            </li>
+            {% empty %}
+            <li>Нет товаров</li>
+            {% endfor %}
+        </ul>
+
+    </div>
     {% empty %}
-        <p>Заказы не найдены.</p>
+    <p>Заказы не найдены.</p>
     {% endfor %}
 
-    <p>
-        <a href="{% url 'home' %}">На главную</a>
-    </p>
-
 </body>
+
 </html>

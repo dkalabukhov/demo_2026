@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Удаление заказа — ООО Обувь</title>
+
+    <style>
+        body {
+            font-family: "Times New Roman", serif;
+            background-color: #FFFFFF;
+            margin: 30px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 100px auto;
+            padding: 25px;
+            border: 1px solid #cccccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #00FA9A;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        a {
+            margin-left: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <h1>Удаление заказа</h1>
+
+        <p>
+            Вы действительно хотите удалить заказ
+            №{{ order.id }}?
+        </p>
+
+        <p>Клиент: {{ order.user.full_name }}</p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <button type="submit">Удалить заказ</button>
+
+            <a href="{% url 'orders:order_list' %}">
+                Отмена
+            </a>
+        </form>
+
+    </div>
+
+</body>
+</html>
